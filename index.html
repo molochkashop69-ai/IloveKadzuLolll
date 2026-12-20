@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Windows XP</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font:13px Tahoma,"Segoe UI",Arial,sans-serif;color:#000}
+#wrap{position:absolute;left:50%;top:50%;width:960px;height:600px;transform-origin:0 0}
+#screen{position:absolute;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none;background:#3a6ea5}
+#bg{position:absolute;inset:0;background:url(sprites/bliss.png) 0 0/960px 600px;image-rendering:pixelated}
+.px{image-rendering:pixelated;position:absolute;background-repeat:no-repeat}
+#bin.bump{animation:bump .5s}
+.hero{position:absolute;left:0;top:0;width:170px;height:220px;transform-origin:85px 210px;will-change:transform}
+.spr{width:170px;height:220px;background-repeat:no-repeat}
+.sh{position:absolute;left:0;top:0;width:80px;height:14px;border-radius:50%;background:radial-gradient(#0a2a05,transparent 70%);transform-origin:center}
+#mouse{left:0;top:0;width:60px;height:90px;background:url(sprites/cursor.png) 0 0/60px 90px;transform-origin:0 0;z-index:2000;display:none}
+#sel{position:absolute;display:none;background:rgba(49,106,197,.35);border:1px solid #316ac5;z-index:1999}
+.sw{width:26px;height:26px;padding:0;vertical-align:middle}
+#boot{position:absolute;inset:0;background:#000;z-index:5000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;color:#fff;transition:opacity .6s}
+#boot h1{margin:0;font:italic 700 44px "Franklin Gothic Medium",Arial,sans-serif}#boot h1 small{font-size:18px;font-style:normal;font-weight:400;vertical-align:top}
+#boot h1 b{color:#f6821f}
+.ld{width:150px;height:14px;border:2px solid #b2b2b2;border-radius:5px;overflow:hidden;position:relative}
+.ld i{position:absolute;top:1px;left:-44px;width:42px;height:10px;background:repeating-linear-gradient(90deg,#2a5fe0 0 12px,transparent 12px 14px);animation:ld 1.3s linear infinite}
+#wel{background:#5a7edc;font:italic 34px Tahoma,sans-serif;text-shadow:2px 2px #1b3b9b;display:none}
+.pxh{position:absolute;width:33px;height:30px;background:url(sprites/heart.png) 0 0/33px 30px;image-rendering:pixelated;z-index:2800;animation:fl 3.6s linear forwards}
+#again{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:3500;display:none;width:auto;font-size:15px;padding:7px 18px}
+
+#bin{left:808px;top:424px;width:64px;height:72px;background:url(sprites/xp/bin_empty.png) 0 0/64px 72px;transform-origin:50% 100%;z-index:500}
+#bin+i{position:absolute;left:796px;top:498px;color:#fff;font-size:12px;text-shadow:1px 1px 2px #000;font-style:normal;width:88px;text-align:center;z-index:501}
+.bub{position:absolute;max-width:230px;width:max-content;background:#ffffe1;border:1px solid #000;border-radius:6px;padding:6px 10px;line-height:1.3;z-index:2500;transform-origin:20% 100%;animation:pop .22s cubic-bezier(.3,1.6,.5,1);box-shadow:2px 2px 0 rgba(0,0,0,.25)}
+.bub:before,.bub:after{content:"";position:absolute;border:solid transparent;border-bottom:0}
+.bub:before{left:28px;bottom:-9px;border-width:9px 6px 0;border-top-color:#000}
+.bub:after{left:29px;bottom:-7px;border-width:8px 5px 0;border-top-color:#ffffe1}
+/* окно Luna */
+.win{position:absolute;background:#0054e3;padding:0 3px 3px;border-radius:8px 8px 0 0;box-shadow:0 0 0 1px #001ea0,3px 5px 12px rgba(0,0,0,.55);z-index:3000;animation:wopen .15s ease-out;font:12px Tahoma,"Segoe UI",Arial,sans-serif;color:#000}
+.tb{height:29px;display:flex;align-items:center;gap:5px;margin:0 -3px;padding:0 5px 0 8px;border-radius:8px 8px 0 0;background:linear-gradient(#0997ff,#0053ee 8%,#0050ee 40%,#06f 88%,#06f 93%,#005bff 95%,#003dd7 96%,#003dd7);color:#fff;font:bold 13px "Trebuchet MS",Tahoma,sans-serif;text-shadow:1px 1px #0f1089;white-space:nowrap}
+.tb img{width:16px;height:16px;object-fit:contain}.tb span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.tc{display:flex;gap:2px}
+.tc b{width:21px;height:21px;box-sizing:border-box;border:1px solid #fff;border-radius:3px;background:var(--g) center/19px no-repeat,radial-gradient(circle at 90% 90%,#0054e9,#2263d5 55%,#4479e4 70%,#a3bbec 90%,#fff)}
+.tc .mn{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19'%3E%3Crect x='4' y='11' width='7' height='3' fill='%23fff'/%3E%3C/svg%3E")}
+.tc .mx{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19'%3E%3Crect x='4.5' y='4.5' width='9' height='9' fill='none' stroke='%23fff'/%3E%3Crect x='4' y='4' width='10' height='3' fill='%23fff'/%3E%3C/svg%3E")}
+.tc .cl{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19'%3E%3Cpath d='M5 5l9 9M14 5l-9 9' stroke='%23fff' stroke-width='2.2'/%3E%3C/svg%3E");background:var(--g) center/19px no-repeat,radial-gradient(circle at 90% 90%,#cc4600,#dc6527 55%,#cd7546 70%,#ffccb2 90%,#fff)}
+.wc{background:#ece9d8}
+.mb{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d4d0c8}
+.mb span{display:inline-block;padding:3px 7px}.mb img{width:39px;height:22px;display:block;border-left:1px solid #aca899}
+.tl{display:flex;align-items:center;padding:3px 4px;border-bottom:1px solid #d4d0c8}
+.tl u{text-decoration:none;display:flex;align-items:center;gap:3px;padding:2px 6px;border:1px solid transparent;border-radius:3px}
+.tl u img{width:24px;height:24px}.tl u b{font-weight:400}.tl u.d{color:#aca899}.tl u.d img{filter:grayscale(1);opacity:.45}
+.tl s{width:2px;height:24px;border-left:1px solid #aca899;border-right:1px solid #fff;margin:0 4px}
+.ab{display:flex;align-items:center;gap:6px;padding:3px 5px;border-bottom:1px solid #aca899}
+.ab em{font-style:normal;color:#6d6d6d}.ab>div{flex:1;background:#fff;border:1px solid #7f9db9;height:20px;display:flex;align-items:center;gap:4px;padding:0 3px}
+.ab u{text-decoration:none;display:flex;align-items:center;gap:3px}.ab u img{width:16px;height:16px}
+.eb{display:flex;min-height:236px;background:#fff}
+.lp{width:158px;flex:none;padding:10px 10px 4px;background:linear-gradient(#7ba2e7,#6375d6)}
+.pb{margin-bottom:10px;border-radius:5px 5px 0 0;overflow:hidden;background:#d6dff7}
+.pb h4{margin:0;padding:4px 8px;font:bold 11px Tahoma,sans-serif;color:#215dc6;background:linear-gradient(90deg,#fff,#c6d3f7)}
+.pb p{margin:0;padding:5px 8px;font-size:11px;color:#215dc6;display:flex;gap:5px;align-items:center;cursor:pointer}.pb p:hover{text-decoration:underline;color:#428eff}
+.pb p img{width:16px;height:16px}.pb.i p{display:block;color:#000;cursor:default}.pb.i p:hover{text-decoration:none;color:#000}
+.rp{flex:1;padding:8px;position:relative}
+.fi{display:inline-block;width:92px;text-align:center;vertical-align:top;padding:2px;cursor:default}
+.fi img{width:48px;height:48px;display:block;margin:0 auto 3px}.fi span{display:inline-block;padding:1px 3px}
+.fi.sel span{background:#316ac5;color:#fff}.fi.sel img{opacity:.7}
+.ht{position:absolute;left:10px;right:10px;bottom:8px;margin:0;color:#6d6d6d;font-size:11px}
+.sbr{height:22px;display:flex;align-items:center;padding:0 8px;border-top:1px solid #aca899;font-size:11px}
+.qh{background:#fff;padding:10px 14px;border-bottom:1px solid #aca899}.qh b{display:block;font-size:14px;margin-bottom:2px}.qh small{color:#6d6d6d}
+.qd{padding:8px 14px 10px}.qd p{margin:6px 0}
+.xb{display:block;width:100%;text-align:left;margin:5px 0;padding:5px 10px;font:inherit;color:#000;cursor:pointer;background:linear-gradient(#fff,#ecebe5 86%,#d8d0c4);border:1px solid #003c74;border-radius:3px}
+.xb:hover{box-shadow:inset 0 0 0 2px #f8b330}.xb:active{background:linear-gradient(#cdcac3,#e3e3db 15%,#e5e5de)}
+.msg{color:#c00;min-height:18px;display:flex;gap:4px;align-items:center}.msg img{width:16px;height:16px}
+.pt{display:flex}.tx{width:52px;flex:none;padding:5px 4px;display:grid;grid-template-columns:22px 22px;gap:1px;align-content:start}
+.tx b{width:22px;height:22px;box-sizing:border-box;border:1px solid;border-color:#fff #808080 #808080 #fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.tx b.on{border-color:#808080 #fff #fff #808080;background:#f7f6f1}
+.cvw{flex:1;background:#808080;padding:4px;border:1px solid;border-color:#808080 #fff #fff #808080}
+#cv{background:#fff;touch-action:none;cursor:crosshair;display:block;width:100%;max-width:400px}
+.pr{display:flex;align-items:center;gap:8px;padding:5px 6px}.pr .xb{margin:0}
+.fg{width:30px;height:30px;position:relative;border:1px solid;border-color:#808080 #fff #fff #808080;flex:none}.fg i{position:absolute;left:3px;top:3px;width:14px;height:14px;border:1px solid #000;background:#fff}.fg i#fgc{z-index:1;left:2px;top:2px;box-shadow:8px 8px 0 -1px #fff,9px 9px 0 0 #000}
+.pl{display:grid;grid-template-columns:repeat(14,15px);grid-auto-rows:15px;gap:1px;margin-right:auto}.pl i{border:1px solid;border-color:#808080 #fff #fff #808080;cursor:pointer}
+.bar{height:17px;border:1px solid #686868;border-radius:3px;background:#fff;padding:2px;overflow:hidden;box-sizing:border-box}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#37d237 0 7px,transparent 7px 9px);transition:width 1.7s linear}
+.fx{position:absolute;pointer-events:none}.flash{position:absolute;inset:0;background:#fff;z-index:4500;pointer-events:none}
+@keyframes wopen{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+@keyframes ld{to{transform:translateX(200px)}}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes bump{20%{transform:scale(1.18,.8)}45%{transform:scale(.9,1.16)}70%{transform:scale(1.05,.96)}}
+@keyframes blink{to{visibility:hidden}}
+@keyframes fl{to{transform:translate(40px,-640px)}}
+</style></head>
+<body>
+<div id="wrap"><div id="screen">
+  <div id="bg"></div>
+  <div id="bin" class="px"></div><i>Корзина</i>
+  <div id="sel"></div><div id="mouse" class="px"></div>
+  <button class="xb" id="again" onclick="location.reload()">Запустить заново</button>
+  <div id="boot"><h1><small>Microsoft<sup>®</sup></small><br>Windows<b>xp</b></h1><div class="ld"><i></i></div></div>
+</div></div>
+<script>
+/* ===== ТУТ МЕНЯЕШЬ ТЕКСТЫ ===== */
+const QUIZ=[
+ /* первый вариант в a - правильный, порядок на экране перемешивается. any:true - принимается любой вариант */
+ {q:"Дата знакомства?",a:["30.05.2025","03.05.2025","30.06.2025","13.05.2025"]},
+ {q:"Кто был ОС до Молочки?",a:["Розовая кошкодевочка","Фиолетовый лисёнок","Зелёный дракончик","Голубой кролик"]},
+ {q:"Сколько дней Молочка не может закончить бинго?",a:["560","365","480","666"]},
+ {q:"Наш нелюбимый персонаж Милграма?",a:["Муу","Фуута","Шидо","Казуи"]},
+ {q:"Когда ты дорисуешь стикер с сердечком?",a:["Никогда","Завтра (то есть никогда)","После бинго (то есть никогда)","Как только, так сразу (то есть никогда)"],any:true},
+ {q:"Какой первый подарок был от Молочки в Телеграме?",a:["Сердечко","Розочка","Тортик","Колечко"]},
+ {q:"Какую песню Молочка прошёл в Секае без промахов?",a:["Shun-ran","Mind Brand","Mister Jewel Box","Strange Love Stalk"]},
+ {q:"Фото чего или кого было отправлено в наш чат первым?",a:["Фото Анаксагора","Профиль Молочки","Скрин с ТГК","Шадоу милк"]},
+ {q:"Кого больше всего любит Молочка?",a:["Соня","Кадзу","Sslmkp","Cофiйко"],any:true}
+];
+const LAST_Q="Нарисуй что-нибудь!";
+const FINAL="ты очень классная, и я тебя люблю!";
+/* ================================ */
+const M={"mol_walk": {"n": 19, "cols": 10, "w": 170, "h": 220}, "mol_wave": {"n": 70, "cols": 10, "w": 170, "h": 220}, "mol_box": {"n": 55, "cols": 10, "w": 170, "h": 220}, "mol_kick": {"n": 124, "cols": 10, "w": 170, "h": 220}, "mol_hip": {"n": 67, "cols": 10, "w": 170, "h": 220}, "son_walk": {"n": 36, "cols": 10, "w": 170, "h": 220}, "son_shoot": {"n": 79, "cols": 10, "w": 170, "h": 220}, "son_box": {"n": 67, "cols": 10, "w": 170, "h": 220}};
+const $=s=>document.querySelector(s),S=$('#screen'),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function fit(){const s=Math.min(innerWidth/960,innerHeight/600);$('#wrap').style.transform=`translate(${-480*s}px,${-300*s}px) scale(${s})`}
+addEventListener('resize',fit);fit();
+const E={io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,out:t=>1-Math.pow(1-t,3),in:t=>t*t*t,lin:t=>t,back:t=>{const c=1.70158;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)}};
+function tw(ms,fn,e=E.io){return new Promise(r=>{const t0=performance.now();(function f(n){const p=Math.min(1,Math.max(0,(n-t0)/ms));fn(e(p),p);p<1?requestAnimationFrame(f):r()})(t0)})}
+const lerp=(a,b,k)=>a+(b-a)*k,bez=(a,b,c,k)=>(1-k)*(1-k)*a+2*(1-k)*k*b+k*k*c;
+const actors=[],ticks=[];
+class Actor{
+ constructor(who){this.who=who;Object.assign(this,{x:0,y:0,z:0,sx:1,sy:1,r:0,f:1,o:1,t:0,fps:18,loop:true,breath:false});
+  this.el=document.createElement('div');this.el.className='hero';this.spr=document.createElement('div');this.spr.className='spr';this.el.appendChild(this.spr);
+  this.sh=document.createElement('div');this.sh.className='sh';S.append(this.sh,this.el);actors.push(this)}
+ play(k,fps=18,loop=true,max=0){const m=M[this.who+'_'+k];this.m=m;this.t=0;this.fps=fps;this.loop=loop;this.max=max||m.n;
+  this.spr.style.backgroundImage=`url(sprites/${this.who}_${k}.webp)`;this.spr.style.backgroundSize=`${m.cols*m.w}px ${Math.ceil(m.n/m.cols)*m.h}px`}
+ draw(dt){if(!this.m)return;this.t+=dt*this.fps/1000;const n=this.max,m=this.m,i=this.loop?Math.floor(this.t)%n:Math.min(n-1,Math.floor(this.t));
+  this.spr.style.backgroundPosition=`-${(i%m.cols)*m.w}px -${Math.floor(i/m.cols)*m.h}px`;
+  let sx=this.sx,sy=this.sy;if(this.breath){const b=Math.sin(performance.now()/420+this.x);sy*=1+.012*b;sx*=1-.007*b}
+  this.el.style.transform=`translate(${this.x-85}px,${this.y-210-this.z}px) rotate(${this.r}rad) scale(${this.f*sx},${sy})`;
+  this.el.style.opacity=this.o;this.el.style.zIndex=Math.round(this.y);
+  this.sh.style.transform=`translate(${this.x-40}px,${this.y-7}px) scale(${Math.max(sx,.01)/(1+this.z/140)})`;this.sh.style.opacity=this.o*.5;this.sh.style.zIndex=Math.round(this.y)-1;
+  if(this.bub){this.bub.style.left=Math.min(Math.max(this.x-40,8),700)+'px';this.bub.style.bottom=(600-(this.y-this.z*this.sy-205))+'px'}}
+}
+let last=performance.now();(function L(n){const dt=Math.min(60,n-last);last=n;actors.forEach(a=>a.draw(dt));ticks.forEach(f=>f(dt,n));requestAnimationFrame(L)})(last);
+/* реплика печатается по буквам; промис завершается, когда облачко исчезло (или допечаталось, если keep) */
+function say(a,t,o={}){a.bub&&a.bub.remove();const b=document.createElement('div');b.className='bub';S.appendChild(b);a.bub=b;
+ b.innerHTML=`<span></span><span style="visibility:hidden">${t}</span>`;const[s1,s2]=b.children;
+ return(async()=>{for(let i=1;i<=t.length;i++){if(a.bub!==b)return;s1.textContent=t.slice(0,i);s2.textContent=t.slice(i);await sleep(1000/(o.cps||26))}
+  if(o.keep)return;await sleep(o.hold??Math.max(700,t.length*45));if(a.bub===b){b.remove();a.bub=null}})()}
+async function run(a,x,y,ms,o={}){a.breath=false;const x0=a.x,y0=a.y,d=Math.sign(x-x0)||1,g=o.g||1,lean=o.lean??.07,bob=o.bob??6;a.f=d;
+ await tw(ms,(k,p)=>{a.x=lerp(x0,x,k);a.y=lerp(y0,y,k);const v=Math.sin(Math.PI*p);a.fps=Math.max(5,(o.fps||17)*g*(.3+.9*v));
+  const ph=(a.t/a.m.n*2)%1;a.z=bob*Math.abs(Math.sin(ph*Math.PI))*v;a.r=d*lean*v},o.e||E.io);a.z=0;a.r=0;a.fps=0}
+function settle(a,d=1){return tw(700,(k,p)=>{const e=Math.exp(-5*p),c=Math.cos(p*20);a.r=d*.07*e*c;a.sy=1-.05*e*Math.cos(p*20+1.2);a.sx=1+.035*e*Math.cos(p*20+1.2)},E.lin).then(()=>{a.r=0;a.sx=a.sy=1;a.breath=true})}
+async function jump(a,{h=70,ms=520,dx=0,dy=0}={}){a.breath=false;const x0=a.x,y0=a.y;
+ await tw(170,k=>{a.sy=1-.2*k;a.sx=1+.14*k},E.out);
+ await tw(100,k=>{a.sy=.8+.42*k;a.sx=1.14-.26*k},E.out);
+ await tw(ms,(k,p)=>{a.z=4*h*p*(1-p);a.x=x0+dx*p;a.y=y0+dy*p;const q=Math.min(1,p*2.2);a.sy=1.22-.22*q;a.sx=.88+.12*q},E.lin);
+ a.z=0;await tw(90,k=>{a.sy=1-.24*k;a.sx=1+.18*k},E.out);
+ await tw(320,k=>{a.sy=.76+.24*k;a.sx=1.18-.18*k},E.back);a.sx=a.sy=1;a.breath=true}
+async function turn(a,dir){a.breath=false;await tw(130,k=>{a.sy=1-.1*k;a.sx=1-.95*k;a.z=8*k},E.in);a.f=dir;await tw(240,k=>{a.sx=.05+.95*k;a.sy=.9+.1*k;a.z=8*(1-k)},E.back);a.sx=a.sy=1;a.z=0;a.breath=true}
+const mouse=$('#mouse'),sel=$('#sel');
+const setM=(x,y,r=0,s=1,sy=s)=>{mouse.style.display='block';mouse.style.transform=`translate(${x}px,${y}px) rotate(${r}rad) scale(${s},${sy})`};
+const rect=(x0,y0,x1,y1)=>{sel.style.display='block';sel.style.left=Math.min(x0,x1)+'px';sel.style.top=Math.min(y0,y1)+'px';sel.style.width=Math.abs(x1-x0)+'px';sel.style.height=Math.abs(y1-y0)+'px'};
+const BIN_E='sprites/xp/bin_empty.png',BIN_F='sprites/xp/bin_full.png',IC=n=>`sprites/xp/${n}.png`;
+const binImg=u=>$('#bin').style.backgroundImage=`url(${u})`;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function win(title,w,html,x,y,ic='folder16'){const d=document.createElement('div');d.className='win';d.style.cssText=`width:${w}px;left:${x}px;top:${y}px`;
+ d.innerHTML=`<div class="tb"><img src="${IC(ic)}"><span>${title}</span><div class="tc"><b class="mn"></b><b class="mx"></b><b class="cl"></b></div></div><div class="wc">${html}</div>`;S.appendChild(d);return d}
+const shake=w=>w.animate([{transform:'translateX(0)'},{transform:'translateX(-9px)'},{transform:'translateX(8px)'},{transform:'translateX(-4px)'},{transform:'translateX(0)'}],{duration:300});
+async function boot(){
+  const urls=[...Object.keys(M).map(k=>`sprites/${k}.webp`),'sprites/bliss.png','sprites/cursor.png','sprites/heart.png','sprites/fx_fire.png','sprites/fx_love.png',BIN_E,BIN_F,IC('folder48')];
+  await Promise.all([sleep(2800),...urls.map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=u}))]);
+  const b=$('#boot');b.innerHTML='Добро пожаловать';b.style.cssText+=';background:#5a7edc;font:italic 34px Tahoma,sans-serif;text-shadow:2px 2px #1b3b9b';await sleep(1300);b.style.opacity=0;await sleep(600);b.remove();
+}
+function openBin(){return new Promise(res=>{
+  const w=win('Корзина',540,`<div class="mb"><div>${['Файл','Правка','Вид','Избранное','Сервис','Справка'].map(x=>`<span>${x}</span>`).join('')}</div><img src="${IC('flag')}"></div>
+<div class="tl"><u class="d"><img src="${IC('back')}"><b>Назад</b></u><u class="d"><img src="${IC('forward')}"></u><u class="d"><img src="${IC('up')}"></u><s></s><u><img src="${IC('search')}"><b>Поиск</b></u><u><img src="${IC('folders16')}" style="width:16px;height:16px"><b>Папки</b></u></div>
+<div class="ab"><em>Адрес</em><div><img src="${IC('bin_full')}" style="width:16px;height:16px">Корзина</div><u><img src="${IC('go')}">Переход</u></div>
+<div class="eb"><div class="lp"><div class="pb"><h4>Задачи корзины</h4><p id="cl"><img src="${IC('x32')}">Очистить корзину</p><p id="rs"><img src="${IC('up')}">Восстановить все объекты</p></div>
+<div class="pb"><h4>Другие места</h4><p><img src="${IC('pc16')}">Мой компьютер</p><p><img src="${IC('folder16')}">Мои документы</p></div>
+<div class="pb i"><h4>Подробно</h4><p><b>Корзина</b><br>Системная папка</p></div></div>
+<div class="rp"><div class="fi" id="fold"><img src="${IC('folder48')}"><span>Тест на дружбу</span></div><p class="ht">В корзине кто-то застрял. Откройте папку «Тест на дружбу».</p></div></div><div class="sbr">Объектов: 1</div>`,200,70,'bin_full');
+  let done=0;const go=()=>{if(done)return;done=1;w.remove();res()};
+  const fi=w.querySelector('#fold');fi.onclick=()=>fi.classList.contains('sel')?go():fi.classList.add('sel');fi.ondblclick=go;
+  w.querySelector('#rs').onclick=go;w.querySelector('#cl').onclick=()=>shake(w);
+})}
+function paint(){return new Promise(res=>{
+  const sv=p=>`<svg width="16" height="16" viewBox="0 0 16 16">${p}</svg>`,
+  T=[['sel','<rect x="2" y="3" width="12" height="10" fill="none" stroke="#000" stroke-dasharray="2 2"/>'],['er','<path d="M3 11l6-7 4 3-5 6H4z" fill="#f48fb1" stroke="#000"/>'],['fill','<path d="M3 8l5-5 5 5-4 4z" fill="#fff" stroke="#000"/><path d="M13 9v3" stroke="#00f" stroke-width="2"/>'],['pick','<path d="M3 13L11 5" stroke="#000" stroke-width="2"/><circle cx="12" cy="4" r="2" fill="#888"/>'],['zoom','<circle cx="7" cy="7" r="4" fill="#cde" stroke="#000"/><path d="M10 10l4 4" stroke="#000" stroke-width="2"/>'],['pen','<path d="M3 13l1-3 7-7 2 2-7 7z" fill="#fd0" stroke="#000"/>'],['br','<path d="M4 13c2 0 3-1 3-3l2-2 2 2-2 2c-1 1-3 1-5 1z" fill="#c60" stroke="#000"/><path d="M9 8l4-5" stroke="#000" stroke-width="1.5"/>'],['txt','<text x="3" y="13" font-size="12" font-weight="bold" font-family="serif">A</text>']],
+  PAL=['#000','#808080','#800000','#808000','#008000','#008080','#000080','#800080','#808040','#004040','#0080ff','#004080','#4000ff','#804000','#fff','#c0c0c0','#f00','#ff0','#0f0','#0ff','#00f','#f0f','#ffff80','#00ff80','#80ffff','#8080ff','#e8325a','#ff8040'];
+  const w=win('Безымянный – Paint',470,`<div class="mb"><div>${['Файл','Правка','Вид','Рисунок','Палитра','Справка'].map(x=>`<span>${x}</span>`).join('')}</div></div>
+<div class="pt"><div class="tx">${T.map(([k,p])=>`<b data-t="${k}" class="${k=='br'?'on':''}">${sv(p)}</b>`).join('')}</div><div class="cvw"><canvas id="cv" width="400" height="190"></canvas></div></div>
+<div class="pr"><div class="fg"><i></i><i id="fgc" style="background:#e8325a"></i></div><div class="pl">${PAL.map(c=>`<i data-c="${c}" style="background:${c}"></i>`).join('')}</div><button class="xb inl" id="clr">Очистить</button><button class="xb inl" id="ok">Готово</button></div><p class="msg" style="margin:0;padding:0 8px 6px"></p>`,235,34,'paint16');
+  const cv=w.querySelector('#cv'),x=cv.getContext('2d'),msg=w.querySelector('.msg'),WD={pen:2,br:6,er:14};let col='#e8325a',tool='br',ink=0,dr=false,lx,ly;x.lineCap='round';x.lineJoin='round';
+  const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  cv.onpointerdown=e=>{dr=true;cv.setPointerCapture(e.pointerId);[lx,ly]=pt(e)};
+  cv.onpointermove=e=>{if(!dr)return;const[px,py]=pt(e),er=tool=='er';x.globalCompositeOperation=er?'destination-out':'source-over';x.lineWidth=WD[tool]||2;x.strokeStyle=col;x.beginPath();x.moveTo(lx,ly);x.lineTo(px,py);x.stroke();if(!er)ink+=Math.hypot(px-lx,py-ly);lx=px;ly=py};
+  cv.onpointerup=()=>dr=false;
+  w.querySelectorAll('.tx b').forEach(b=>b.onclick=()=>{w.querySelectorAll('.tx b').forEach(q=>q.classList.remove('on'));b.classList.add('on');tool=b.dataset.t});
+  w.querySelectorAll('.pl i').forEach(b=>b.onclick=()=>{col=b.dataset.c;w.querySelector('#fgc').style.background=col});
+  w.querySelector('#clr').onclick=()=>{x.clearRect(0,0,400,190);ink=0};
+  w.querySelector('#ok').onclick=()=>{if(ink>250){w.remove();res()}else{msg.innerHTML='<img src="'+IC('err16')+'">Холст почти пустой. Нарисуй что-нибудь.';shake(w)}};
+})}
+async function quiz(){
+  const n=QUIZ.length+1,w=win('Тест на дружбу',470,'<div id="qb"></div>',245,60),qb=w.querySelector('#qb');
+  for(let i=0;i<QUIZ.length;i++){const Q=QUIZ[i],opts=Q.a.map((x,j)=>({t:x,ok:!!Q.any||j===0}));
+    for(let k=opts.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[opts[k],opts[r]]=[opts[r],opts[k]]}
+    await new Promise(res=>{
+      qb.innerHTML=`<div class="qh"><b>${Q.q}</b><small>Вопрос ${i+1} из ${n}</small></div><div class="qd">`+opts.map((o,j)=>`<button class="xb" data-j="${j}">${o.t}</button>`).join('')+'<p class="msg"></p></div>';
+      const msg=qb.querySelector('.msg');
+      qb.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(opts[+b.dataset.j].ok)res();else{msg.innerHTML=`<img src="${IC('err16')}">Неверно. Попробуй ещё раз.`;shake(w)}});
+    })}
+  w.remove();await paint();
+  const rw=win('Восстановление',380,`<div class="qd"><p>Восстановление элементов…</p><div class="bar"><i id="pi"></i></div><p>Молочка.exe</p></div>`,290,200,'bin_empty');
+  await sleep(60);$('#pi').style.width='100%';await sleep(2000);rw.remove();
+}
+/* ===== взрывы ===== */
+function kick(p){S.animate(Array.from({length:8},(_,i)=>({transform:`translate(${rnd(-p,p)*(1-i/8)}px,${rnd(-p,p)*(1-i/8)}px)`})),{duration:460})}
+function flash(a=.85){const f=document.createElement('div');f.className='flash';S.appendChild(f);f.animate([{opacity:a},{opacity:0}],{duration:420}).onfinish=()=>f.remove()}
+function boom(x,y,{sheet='fire',size=260,z=1200,fx=.4,fl=0,delay=0}={}){setTimeout(()=>{
+  const e=document.createElement('div');e.className='fx';e.style.cssText=`left:${x-size/2}px;top:${y-size/2}px;width:${size}px;height:${size}px;z-index:${z};background:url(sprites/fx_${sheet}.png) 0 0/${size*6}px ${size*4}px`;S.appendChild(e);
+  const T=performance.now();(function f(n){const i=Math.floor((n-T)/36);if(i>=24){e.remove();return}e.style.backgroundPosition=`-${(i%6)*size}px -${Math.floor(i/6)*size}px`;requestAnimationFrame(f)})(T);
+  kick(fx*size/18);if(fl)flash(fl)},delay)}
+function hearts(){const h=document.createElement('div');h.className='pxh';h.style.left=(60+Math.random()*840)+'px';h.style.top='600px';S.appendChild(h);setTimeout(()=>h.remove(),3700)}
+async function finale(mol,son){
+  const bin=$('#bin');binImg(BIN_E);bin.classList.remove('bump');void bin.offsetWidth;bin.classList.add('bump');await sleep(260);
+  boom(840,452,{sheet:'fire',size:460,z:2600,fx:1.5,fl:.9});await sleep(140);
+  mol.x=840;mol.y=486;mol.o=1;mol.sx=mol.sy=1;mol.r=0;mol.f=-1;mol.breath=false;mol.play('kick',34,false,64);
+  const x0=840,x1=430;await tw(950,(k,p)=>{mol.x=lerp(x0,x1,k);mol.z=4*150*p*(1-p);mol.r=-.25*Math.sin(p*Math.PI);mol.y=lerp(486,500,k)},E.lin);
+  mol.z=0;mol.r=0;mol.play('hip',18);mol.f=1;boom(430,470,{sheet:'love',size:250,z:1100,fx:.8,fl:.4});
+  await tw(110,k=>{mol.sy=1-.25*k;mol.sx=1+.18*k},E.out);tw(380,k=>{mol.sy=.75+.25*k;mol.sx=1.18-.18*k},E.back);
+  son.x=840;son.y=486;son.o=1;son.sx=son.sy=1;son.r=0;son.f=-1;son.play('walk',14);bin.classList.remove('bump');void bin.offsetWidth;bin.classList.add('bump');
+  boom(840,452,{sheet:'love',size:300,z:2600,fx:.8});
+  await jump(son,{h:150,ms:760,dx:-250,dy:12});boom(590,480,{sheet:'love',size:250,z:1100,fx:.8,fl:.4});
+  son.f=1;son.breath=false;
+  const T0=performance.now(),B=545;
+  ticks.push((dt,n)=>{[mol,son].forEach((a,j)=>{const p=((n-T0)/B+j*.5)%1,q=Math.abs(Math.sin(p*Math.PI));a.z=15*q;a.sy=1+.05*q-.07*Math.pow(1-q,4);a.sx=1-.03*q+.05*Math.pow(1-q,4);});son.r=.06*Math.sin((n-T0)/B*Math.PI);son.x=580+14*Math.sin((n-T0)/B*Math.PI/2)});
+  setInterval(hearts,380);
+  setInterval(()=>boom(rnd(90,870),rnd(80,300),{sheet:Math.random()<.5?'fire':'love',size:rnd(190,330),z:300,fx:.35}),1000);
+  await sleep(3600);await say(mol,'Я хотел тебе сказать, что '+FINAL,{keep:1});await sleep(900);
+  [[480,150,'fire',480],[220,230,'love',340],[740,220,'love',340],[120,380,'fire',300],[850,360,'fire',300]].forEach(([x,y,sh,sz],i)=>boom(x,y,{sheet:sh,size:sz,z:i?1000:2600,fx:i?.7:1.6,fl:i?0:.9,delay:i*190}));
+  await sleep(1700);$('#again').style.display='block';
+}
+async function main(){
+  await boot();
+  const mol=new Actor('mol'),son=new Actor('son'),bin=$('#bin');mol.play('walk',18);son.play('walk',18);
+  mol.x=-140;mol.y=468;son.x=-310;son.y=490;
+  await Promise.all([run(mol,540,468,3500,{fps:16}).then(()=>settle(mol)),run(son,340,490,4000,{fps:16}).then(()=>settle(son))]);
+  await sleep(400);
+  await turn(mol,-1);mol.play('wave',18,false);
+  await say(mol,'Точно! Я хотел тебе сказать, что…',{hold:450});
+  /* мышка прилетает дугой, как только реплика оборвана */
+  const A=[1060,-140],B=[760,40],C=[470,262];
+  await tw(1250,k=>setM(bez(A[0],B[0],C[0],k),bez(A[1],B[1],C[1],k),.4*(1-k)*Math.cos(k*7),1),E.io);
+  /* рамка выделения: Молочка реагирует сразу, Соня - когда рамка дотянулась */
+  mol.play('box',20);say(mol,'Эй, что это?!',{hold:1000});
+  await tw(560,k=>{const x=lerp(470,610,k),y=lerp(262,478,k);setM(x,y,0,.92);rect(470,262,x,y)},E.io);
+  son.play('box',20);say(son,'Это что такое?!',{hold:1400});
+  await tw(240,k=>{mol.z=28*k;mol.sy=1+.1*k;mol.sx=1-.07*k},E.out);
+  const P0=[610,478],P1=[740,150],P2=[910,438];let prevx=P0[0],sw=0;
+  const carry=tw(2400,k=>{const x=bez(P0[0],P1[0],P2[0],k),y=bez(P0[1],P1[1],P2[1],k);sw+=((x-prevx)*.06-sw)*.12;prevx=x;
+    setM(x,y,0,.92);mol.x=x-70;mol.y=y-10;mol.r=-sw;rect(x-140,y-216,x,y)},E.io);
+  const chase=(async()=>{await sleep(500);son.play('walk',18);await jump(son,{h:48,ms:360});await run(son,765,500,2150,{fps:18,g:1.7,lean:.13,bob:11,e:E.io})})();
+  await carry;
+  /* Молочка падает в корзину - Соня кричит ровно в этот момент */
+  mol.play('hip',24);say(son,'МОЛОЧКА!!',{cps:40,hold:800});
+  await tw(560,(k)=>{mol.x=840;mol.y=lerp(428,484,E.in(k));mol.z=lerp(28,0,k);mol.sx=mol.sy=1-.94*k;mol.r=-sw*(1-k)+9*k;mol.o=1-.4*k},E.in);
+  mol.o=0;sel.style.display='none';binImg(BIN_F);bin.classList.add('bump');
+  tw(1100,k=>setM(lerp(910,1120,k),lerp(438,-170,k),.3*k,.92-.2*k,.92+.5*k),E.in);
+  await chase;await settle(son);
+  /* Соня кричит вслед мышке, а не в пустоту */
+  son.play('shoot',20,false);await say(son,'Мышка, стой! Отдай Молочку!',{hold:500});await sleep(400);
+  await jump(son,{h:120,ms:560,dx:75,dy:-18});
+  await tw(320,k=>{son.sx=son.sy=1-.93*k;son.r=6*k;son.o=1-k},E.in);son.o=0;
+  mouse.style.display='none';
+  await sleep(500);await openBin();await quiz();
+  await sleep(300);await finale(mol,son);
+}
+main();
+</script>
+</body></html>
